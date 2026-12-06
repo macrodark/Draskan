@@ -14,5 +14,5 @@
 | Publish lock | A shared 2–3 minute wait after a publish, owned by the computer and shown on both devices |
 | Rendezvous | Encrypted iCloud record used only so the two devices can find each other |
 | Standalone | The iPhone when it is not paired; it can publish by itself |
-| Uncertain publish | A create on X that timed out or returned a server error; not retried automatically |
+| Uncertain publish | A create on X that timed out or returned a server error; not retried automatically. The computer blocks that post for ten minutes; an unpaired iPhone keeps the shared lock for at least two minutes |
 | X credentials | The creator's four OAuth 1.0a values for the X API |

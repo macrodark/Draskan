@@ -23,7 +23,7 @@ flowchart LR
 
 **4. Queue.** Text is normalized. Links are not allowed. Empty posts are refused. Length is capped at 25,000 characters. Media is stored under a generated name derived from a new post id, not under the inbound file name.
 
-**5. Publish.** The creator confirms. The engine checks, in order: a valid account session when accounts are in use; X keys present; no other publish in flight; the shared post-to-post lock; a short hold if a previous create may already have succeeded; the two-minute minimum gap; monthly and daily caps; and entitlement (the first 500 published posts are free, then an active subscription is required). When a computer is paired, the iPhone asks the computer to run this path.
+**5. Publish.** The creator confirms. The engine checks, in order: a valid account session when accounts are in use; X keys present; no other publish in flight; the shared post-to-post lock; a hold if a previous create may already have succeeded (ten minutes on the computer; at least the two-minute shared lock on an unpaired iPhone); the two-minute minimum gap; monthly and daily caps; and entitlement (the first 500 published posts are free, then an active subscription is required). When a computer is paired, the iPhone asks the computer to run this path.
 
 **6. X.** Media is uploaded, then the tweet is created. If creating the post fails with a server error or a timeout, the client does not retry that create automatically. The post is marked uncertain so it is not published a second time by accident. Rate-limit and most other retries on media upload are described in [security](../security/README.md).
 

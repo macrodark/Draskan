@@ -22,7 +22,7 @@ Draft tools are told to write `name.json.tmp` and rename it to `name.json`. The 
 A draft id is imported only once. If the file has no id, a hash of the JSON and its media is used as the id. A later drop with the same id is treated as already imported.
 
 ## Do not retry Create post
-Media upload may retry on rate limits and on 5xx responses. Creating the tweet does not retry on 5xx or timeout. An uncertain create keeps the shared lock and is not sent again automatically. See [decision 0005](../decisions/0005-do-not-retry-an-ambiguous-create-on-x.md).
+Media upload may retry on rate limits and on 5xx responses. Creating the tweet does not retry on 5xx or timeout. An uncertain create is not sent again automatically. On the computer it cannot be sent again for ten minutes and the shared lock is kept. On an unpaired iPhone the shared lock is kept for at least the two-minute minimum. See [decision 0005](../decisions/0005-do-not-retry-an-ambiguous-create-on-x.md).
 
 ## Logging
 Publish failures on the computer are written to a local log with the post id, the step, the status and a short response body. Credentials are not written there.
