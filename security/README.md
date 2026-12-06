@@ -13,7 +13,7 @@ Device-to-device sync and key copy use TLS 1.3 with additional application-level
 The desktop engine that serves the window binds to loopback by default. Remote calls from the paired iPhone are authenticated on that encrypted link and are tied to the same Draskan account on both sides.
 
 ## No content server
-MACRODARK does not operate a relay for posts or media. The accounts service is used for sign-in, entitlement and a count of publishes (`postId` and `publishedAt` only). This matches the public features page: "No server carries your posts or media."
+MACRODARK does not operate a relay for posts or media. The accounts service is used for sign-in, entitlement and a count of publishes (a post id and a publish time only). This matches the public features page: "No server carries your posts or media."
 
 ## Inbox writes are atomic
 Draft tools are told to write `name.json.tmp` and rename it to `name.json`. The importer also ignores a file whose modification time is less than a second old, and waits if the media next to it is still being written. A bad draft is moved aside with a reason file; it is not queued.
