@@ -1,0 +1,14 @@
+flowchart TD
+  Loop[iPhone sync loop: about every 8 seconds, or right after a local change] --> Gate{May a full pass run?}
+  Gate -->|link is down: back off, then probe| Probe[Probe the direct link]
+  Probe -->|link recovered| Pass
+  Gate -->|yes| Pass[One content pass]
+  Pass --> Order[Deletions first, then iPhone posts, then new desktop posts]
+  Order --> Link[Encrypted direct link]
+  CloudKit[iCloud: encrypted presence and pairing only] -.-> Link
+  Link --> Rev{Compare each post to the last shared revision}
+  Rev -->|only this device changed| Push[Send that side]
+  Rev -->|same content| Keep[Keep, do not resend media]
+  Rev -->|both changed| Policy{Conflict policy}
+  Policy -->|already published on X on the phone, still pending on the computer| PhoneWins[The published record wins]
+  Policy -->|any other conflict| DeskWins[The computer wins]

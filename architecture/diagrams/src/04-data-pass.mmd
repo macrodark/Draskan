@@ -1,0 +1,10 @@
+flowchart LR
+  A[Draft file written atomically into a local inbox folder] --> B[Import: validate schema, source, text and media]
+  B -->|invalid| R[Rejected, with a reason file]
+  B -->|valid and not a duplicate| C[Queue: text normalized, links refused]
+  C --> D[Creator taps Publish]
+  D --> E[Checks: session, keys, spacing, daily and monthly caps, entitlement]
+  E --> F[Upload media to X]
+  F --> G[Create the post on X]
+  G -->|success| H[Marked published and counted]
+  G -->|no clear success| U[Left uncertain: not retried automatically]

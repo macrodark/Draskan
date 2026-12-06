@@ -1,0 +1,13 @@
+flowchart LR
+  Creator[Creator] --> Phone[Draskan on iPhone]
+  Creator --> Desk[Draskan on computer]
+  Phone -->|"encrypted direct link"| Desk
+  Phone -.->|"rendezvous only"| iCloud[The creator's iCloud]
+  Desk -.->|"rendezvous only"| iCloud
+  Desk -->|"accounts and publish count"| Accounts[Accounts service]
+  Phone -->|"accounts and publish count"| Accounts
+  Desk -->|"publish with the creator's own keys"| X[X]
+  Phone -->|"publish only when unpaired"| X
+  Bot[Local draft tools] -->|"inbox files or local MCP"| Desk
+  Bot -->|"inbox files"| Phone
+  Visitor[Anyone] --> Site[draskan.com]

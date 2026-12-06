@@ -1,0 +1,18 @@
+# Glossary
+
+| Term | Meaning in these documents |
+|---|---|
+| Accounts service | MACRODARK service for sign-in, entitlement and the publish counter. It does not store posts, media or X keys |
+| Baseline / revision | The last agreed content hash of a post, used to decide whether to push, pull or resolve a conflict |
+| Create post | The X API call that creates the tweet. It is not retried automatically if the result is unclear |
+| Direct link | Encrypted connection between the creator's iPhone and computer, used for sync and, after pairing, for key copy |
+| Draft | A post that has not been published yet; also an inbox file before it is imported |
+| Entitlement | Permission to publish after the free grant (500 published posts) is used |
+| Inbox | Local folders where draft tools drop JSON and media; imported or rejected on the device |
+| MCP module | Optional local module on the computer that can create or edit drafts; it cannot publish |
+| Pairing | The one-time process that joins an iPhone to a computer and enables the direct link |
+| Publish lock | A shared 2–3 minute wait after a publish, owned by the computer and shown on both devices |
+| Rendezvous | Encrypted iCloud record used only so the two devices can find each other |
+| Standalone | The iPhone when it is not paired; it can publish by itself |
+| Uncertain publish | A create on X that timed out or returned a server error; not retried automatically |
+| X credentials | The creator's four OAuth 1.0a values for the X API |

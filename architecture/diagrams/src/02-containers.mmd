@@ -1,0 +1,27 @@
+flowchart TB
+  subgraph devices [The creator's devices]
+    Desk[Desktop app: local engine plus window]
+    Phone[iPhone app]
+    Desk <-->|"TLS 1.3 direct link"| Phone
+  end
+  subgraph local [On-device only]
+    Keys[X credentials]
+    Posts[Drafts, queue, media]
+    Inbox[Inbox folders]
+  end
+  Desk --> Keys
+  Desk --> Posts
+  Desk --> Inbox
+  Phone --> Keys
+  Phone --> Posts
+  Phone --> Inbox
+  subgraph cloud [MACRODARK-operated]
+    Web[draskan.com: download and account pages]
+    Acc[Accounts service: session, entitlement, counters]
+    Web --- Acc
+  end
+  Desk -->|"no post text or media"| Acc
+  Phone -->|"no post text or media"| Acc
+  X[X API: tweets and media upload]
+  Desk --> X
+  Phone --> X

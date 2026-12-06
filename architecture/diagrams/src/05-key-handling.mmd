@@ -1,0 +1,7 @@
+flowchart TD
+  User[Creator enters their own X credentials] --> PhoneStore[iPhone: device Keychain, not iCloud]
+  User --> DeskStore[Computer: encrypted on disk]
+  PhoneStore <-->|"only after pairing, over the direct link"| DeskStore
+  DeskStore --> X[X API, allowlisted publish endpoints]
+  PhoneStore --> X
+  Acc[Accounts service] -.->|"stores no X credentials"| DeskStore
