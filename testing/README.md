@@ -7,7 +7,7 @@ Counts below are from runs on 2026-12-06 (America/New_York) against the product 
 | Suite | How it was run | Result |
 |---|---|---|
 | iPhone unit tests | `xcodebuild test` on the iOS Simulator, ad hoc signing | **429 executed, 428 passed, 1 failed** |
-| Desktop tests | one process per `desktop/test-*.js` file, 240 s cap per file | **101 files: 96 passed, 5 did not** on the first batch |
+| Desktop tests | one process per `desktop/test-*.js` file, 240 s cap per file; one file rerun with a 600 s cap | **101 files: 97 passed after that rerun; 4 did not pass in this environment** |
 | Accounts Worker | `npm test` (`node --test`, in-process D1 substitute, no network) | **149 passed, 0 failed** |
 | i18n contract | `node i18n/test/test-i18n-contract.js` | **7 passed, 0 failed**; generator check: `i18n OK: 672 keys x 7 languages` |
 
@@ -19,7 +19,7 @@ Counts below are from runs on 2026-12-06 (America/New_York) against the product 
 - **Electron UI probe.** One file crashed under plain Node (`setPath` is provided by Electron). Not rerun here as a packaged or Electron session.
 - **Packaged-app test.** One file requires a built `Draskan.app` (or an equivalent path). No packaged app was supplied to that run.
 - **Upgrade-from-previous-version test.** One file requires a stored 0.1.0 (74) baseline tree, which was not present on the machine.
-- **Four-video publish test.** The file timed out at 240 s after already printing a passing mocked publish of four videos (that step took about 40 s). An isolated rerun with a 600 s cap reached the same point and was still in the process of restarting the local engine when this document was written. The timeout is treated as unresolved, not as a passed test.
+- **Four-video publish test.** The file timed out at 240 s in the first batch after already printing a passing mocked publish of four videos (that step took about 40 s). An isolated rerun with a 600 s cap **passed: 5 checks, 0 failed**. The first-batch timeout is treated as a cap that was too short for the engine restart after that publish, not as a product failure.
 
 ### Website content test
 `python3 web/test_site.py` builds a fresh site tree and checks prices, legal anchors, links and that the committed `web/dist` matches the build. On a documentation copy that did not include `web/dist`, the run reported **113 passed, 1 failed** (`committed web/dist equals a fresh build`). That failure is a gap in the copy used for the run, not a live fetch of [draskan.com](https://draskan.com). The live site was reviewed separately; see [findings for the site](#public-site-review) below.
@@ -30,7 +30,7 @@ Suites not run in this pass: desktop module suites (`direct-link`, `mcp-posts`),
 
 - **Mixed photos and videos on an unpaired iPhone.** In the iPhone publisher, a post that contains both photos and videos is sent with the videos only; the photos are not attached. This was read in the product code and is not claimed as a live X result. It does not apply when a computer is paired, because the computer publishes. It should be fixed in the product; it is recorded here so this repository does not over-claim parity between the two publishers.
 - **Stale in-app copy and inbox schema.** Some error strings on the iPhone and the inbox schema file still describe a smaller media limit than the implementation (the implementation allows up to 20 mixed photos and videos, with a GIF alone). The public website does not repeat that older cap.
-- **Desktop four-video test timeout.** Described above. The rule "up to 20 videos, 21 refused, mixed photos and videos allowed" already passed inside that file before the timeout.
+- **Desktop four-video test (first batch).** Timed out at 240 s; passed on a 600 s isolated rerun, as described above.
 
 ## Public site review
 The live site [draskan.com](https://draskan.com) was fetched on 2026-12-06 (America/New_York). Successful pages were compared with the product. HTTP failures were checked against a control site and confirmed from a second network path.

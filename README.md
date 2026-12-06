@@ -77,7 +77,7 @@ Evidence from runs on 2026-12-06 (America/New_York), against that same working t
 | Suite | Result | Notes |
 |---|---|---|
 | iPhone unit tests (simulator, ad hoc signing) | 429 executed; 428 passed; 1 failed | The failed test needs a local video harness that was not started in that run |
-| Desktop `test-*.js` files | 101 files; 96 passed on the first batch; 5 did not | Two of those five are missing fixtures or a packaged app; one was a missing native helper in the test copy and passed when rerun with the helper present; one needs Electron; one timed out after a successful mocked publish and is described in the testing notes |
+| Desktop `test-*.js` files | 101 files; 96 passed on the first 240 s batch; one more passed on a 600 s isolated rerun (97 in total); 4 did not | Two of the remaining four need a packaged app or a previous-version baseline that were not on the machine; one was a missing native helper in the test copy and passed when rerun with the helper present; one needs Electron. The file that timed out at 240 s passed when rerun with a 600 s cap. Detail is in the testing notes |
 | Accounts Worker tests | 149 passed, 0 failed | `node --test` on the Worker test tree, no network |
 | i18n contract | 7 passed, 0 failed | `i18n OK: 672 keys x 7 languages` |
 
