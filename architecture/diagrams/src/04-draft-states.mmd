@@ -1,27 +1,33 @@
 %%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"nodeSpacing":28,"rankSpacing":44,"wrappingWidth":170,"padding":10}}}%%
 stateDiagram-v2
   accTitle: Draft lifecycle
-  accDescr: A draft enters as an inbox file or is created directly as pending. Invalid files are rejected. A pending draft can be edited or deleted. Only the creator moves it to publishing. Publishing ends as published, back to pending when X refused it, or uncertain after a timeout or server error until the creator checks X.
+  accDescr: A draft enters as an inbox file or is created directly as pending. Invalid files are rejected. A pending draft can be edited or deleted; deleted drafts go to history, then trash. From history a draft is restored to pending or, if it was published, to published; from trash it is restored to history. Only the creator moves a draft to publishing. Publishing ends as published, back to pending when X refused it, or uncertain after a timeout, a server error or an interrupted create. An uncertain draft can be published again after ten minutes.
   state "Draskan: draft lifecycle (state machine)" as L {
     InboxFile: Inbox file
     Rejected: Rejected, with a reason file
     Pending: Pending in the queue
+    History: In history, deleted
     Trash: In trash
     Publishing: Publishing
     Uncertain: Pending, marked uncertain
     Published: Published on X
     [*] --> InboxFile: bot writes a file
-    [*] --> Pending: creator writes, or bot creates it through the tools module
+    [*] --> Pending: creator writes, or bot creates it<br/>through the tools module
     InboxFile --> Rejected: fails validation
     InboxFile --> Pending: imported
-    Pending --> Pending: edited by the creator, or by the bot that wrote it
-    Pending --> Trash: deleted
-    Pending --> Publishing: creator presses Publish
-    Publishing --> Published: X returns a post id
-    Publishing --> Pending: X refused, nothing posted
-    Publishing --> Uncertain: timeout or 5xx on create
-    Uncertain --> Pending: creator checks X, hold ends
-    Published --> [*]
+    Pending --> Pending: edited by the creator, or by<br/>the bot that created it
+    Pending --> History: deleted
+    Published --> History: deleted
+    History --> Published: restored,<br/>was published
+    History --> Pending: restored, was<br/>in the queue
+    History --> Trash: moved to trash
+    Trash --> History: restored
+    Trash --> [*]: deleted<br/>forever
+    Pending --> Publishing: creator presses<br/>Publish
+    Publishing --> Published: X returns<br/>a post id
+    Publishing --> Pending: X refused,<br/>nothing posted
+    Publishing --> Uncertain: timeout, 5xx or<br/>interrupted create
+    Uncertain --> Pending: after 10 minutes<br/>the hold ends
     Rejected --> [*]
   }
   classDef bot fill:#EDE9FE,stroke:#5B21B6,stroke-width:2px,color:#111827
@@ -34,5 +40,5 @@ stateDiagram-v2
   class Pending,Published app
   class Publishing approve
   class Rejected,Uncertain deny
-  class Trash store
+  class History,Trash store
   class L frame

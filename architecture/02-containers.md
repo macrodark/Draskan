@@ -4,7 +4,7 @@
 
 ## Draskan desktop (macOS)
 
-<p align="center"><img src="diagrams/02-containers-desktop.svg" width="749" alt="On the creator's Mac, the creator uses the window. Bots reach the local engine through one inbox folder per channel or an optional local tools module that is off until the creator switches it on. The engine holds the queue, keeps the X keys in an encrypted store, and publishes through X API v2 only when the creator presses Publish. It reports a post id and time to the accounts service and syncs with the iPhone over an encrypted direct link."></p>
+<p align="center"><img src="diagrams/02-containers-desktop.svg" width="750" alt="On the creator's Mac, the creator uses the window. Bots reach the local engine through one inbox folder per channel or an optional local tools module that is off until the creator switches it on. The engine holds the queue, keeps the X keys in an encrypted store, and publishes through X API v2 only when the creator presses Publish. It reports post ids, times and the two caps to the accounts service and syncs with the iPhone over an encrypted direct link."></p>
 
 <sub>Files: [SVG](diagrams/02-containers-desktop.svg) · [PNG](diagrams/02-containers-desktop.png) · [Mermaid source](diagrams/src/02-containers-desktop.mmd)</sub>
 
@@ -14,7 +14,7 @@
 %%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"nodeSpacing":28,"rankSpacing":44,"wrappingWidth":170,"padding":10}}}%%
 flowchart TB
   accTitle: Draskan desktop containers
-  accDescr: On the creator's Mac, the creator uses the window. Bots reach the local engine through one inbox folder per channel or an optional local tools module that is off until the creator switches it on. The engine holds the queue, keeps the X keys in an encrypted store, and publishes through X API v2 only when the creator presses Publish. It reports a post id and time to the accounts service and syncs with the iPhone over an encrypted direct link.
+  accDescr: On the creator's Mac, the creator uses the window. Bots reach the local engine through one inbox folder per channel or an optional local tools module that is off until the creator switches it on. The engine holds the queue, keeps the X keys in an encrypted store, and publishes through X API v2 only when the creator presses Publish. It reports post ids, times and the two caps to the accounts service and syncs with the iPhone over an encrypted direct link.
   subgraph T["Draskan desktop: containers (C4 level 2)"]
     direction TB
     creator["<b>Creator</b><br/>[Person]"]:::person
@@ -24,8 +24,9 @@ flowchart TB
       gb["<b>Grok Bot</b><br/>[Bot]"]:::bot
       gk["<b>Grok</b><br/>[Bot]"]:::bot
     end
-    subgraph MAC["Trust boundary: creator's Mac"]
+    subgraph MAC[" "]
       direction TB
+      macl["<b>Trust boundary: creator's Mac</b>"]:::cap
       ui["<b>Window</b><br/>[Electron]<br/>review, edit, Publish"]:::approve
       mcp["<b>Bot tools module</b><br/>[local MCP]<br/>off until switched on"]:::app
       inbox["<b>Inbox folders</b><br/>[files]<br/>one per bot channel"]:::store
@@ -36,19 +37,18 @@ flowchart TB
       inbox -->|"validated JSON and media"| eng
       eng -->|"opens keys to sign"| keys
     end
-    subgraph EXT["Outside the Mac"]
       direction LR
       x["<b>X API v2</b><br/>[External]"]:::ext
       acc["<b>Accounts service</b><br/>[External]"]:::ext
       ph["<b>Draskan iPhone</b><br/>[Creator's device]"]:::app
-    end
     BOTS ~~~ creator
     creator ==>|"presses Publish"| ui
     BOTS -->|"tool calls, channel token"| mcp
     BOTS -->|"JSON and media files"| inbox
     eng -->|"HTTPS, OAuth 1.0a: media, post"| x
-    eng -->|"post id and time only"| acc
+    eng -->|"counter: post id, time, caps"| acc
     eng <-->|"TLS 1.3 direct link"| ph
+    eng ~~~ macl
   end
   subgraph LEG["Legend"]
     direction LR
@@ -71,6 +71,7 @@ flowchart TB
   classDef ext fill:#FFFFFF,stroke:#4B5563,stroke-width:1.5px,stroke-dasharray:5 4,color:#111827
   classDef approve fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#111827
   classDef deny fill:#FEE2E2,stroke:#991B1B,stroke-width:2px,stroke-dasharray:5 4,color:#111827
+  classDef cap fill:none,stroke:none,color:#111827
   classDef frame fill:#FFFFFF,stroke:#9CA3AF,stroke-width:1px,color:#111827
   class T frame
   linkStyle 5 stroke:#B45309,stroke-width:3px
@@ -86,11 +87,11 @@ flowchart TB
 
 **X API v2.** Only allowlisted HTTPS endpoints on `api.x.com`: media upload (a single call for images; initialize, append and finalize for video and GIF), create post, and one read of the credential owner's username when keys are saved.
 
-**Accounts service.** A Cloudflare Worker with D1. Clients report a post id and a publish time for the account counter.
+**Accounts service.** A Cloudflare Worker with D1. Clients report a post id, a publish time and the two caps for the account counter.
 
 ## Draskan iPhone
 
-<p align="center"><img src="diagrams/02-containers-iphone.svg" width="824" alt="On the creator's iPhone, the creator uses the app. Bots leave drafts in inbox folders in the Files app, and Grok Bot can change settings through App Intents with a session it got from a one-time code, only while Draskan is open. The app keeps the X keys in the device Keychain, publishes through X API v2 only when it is unpaired, and otherwise asks the Mac to publish over the encrypted direct link."></p>
+<p align="center"><img src="diagrams/02-containers-iphone.svg" width="819" alt="On the creator's iPhone, the creator uses the app. Bots leave drafts in inbox folders in the Files app, and Grok Bot can change settings through App Intents with a session it got from a one-time code, only while Draskan is open. The app keeps the X keys in the device Keychain, publishes through X API v2 only when it is unpaired, and otherwise asks the Mac to publish over the encrypted direct link."></p>
 
 <sub>Files: [SVG](diagrams/02-containers-iphone.svg) · [PNG](diagrams/02-containers-iphone.png) · [Mermaid source](diagrams/src/02-containers-iphone.mmd)</sub>
 
@@ -120,19 +121,17 @@ flowchart TB
       iinbox -->|"validated JSON and media"| app
       app -->|"reads keys to sign"| kc
     end
-    subgraph EXT["Outside the iPhone"]
       direction LR
       mac["<b>Draskan desktop</b><br/>[Creator's Mac]"]:::app
       x["<b>X API v2</b><br/>[External]"]:::ext
       acc["<b>Accounts service</b><br/>[External]"]:::ext
-    end
     BOTS ~~~ creator
     creator ==>|"presses Publish"| app
     gb -->|"link code, then session"| intents
     BOTS -->|"JSON and media files"| iinbox
     app <-->|"TLS 1.3 direct link"| mac
     app -->|"HTTPS, only when unpaired"| x
-    app -->|"post id and time only"| acc
+    app -->|"counter: post id, time, caps"| acc
   end
   subgraph LEG["Legend"]
     direction LR

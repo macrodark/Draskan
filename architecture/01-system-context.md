@@ -2,7 +2,7 @@
 
 **Question:** who and what does Draskan talk to? Notation: C4 level 1. The creator and the bots are actors; Draskan is drawn as the two apps inside the creator's trust boundary.
 
-<p align="center"><img src="diagrams/01-system-context.svg" width="761" alt="The creator and three bots (Grok Bot, Grok and Grok Build) work with Draskan on the creator's Mac and iPhone. Bots write and edit drafts, and Grok Bot can also change settings. Only the creator presses Publish. Draskan then publishes through X API v2 with the creator's own OAuth 1.0a keys. An accounts service gets only a post id and a time; iCloud only carries an encrypted presence record."></p>
+<p align="center"><img src="diagrams/01-system-context.svg" width="762" alt="The creator and three bots (Grok Bot, Grok and Grok Build) work with Draskan on the creator's Mac and iPhone. Bots write and edit drafts, and Grok Bot can also change settings. Only the creator presses Publish. Draskan then publishes through X API v2 with the creator's own OAuth 1.0a keys. An accounts service handles sign-in, entitlement and a publish counter and never receives keys, text or media; iCloud only carries an encrypted presence record."></p>
 
 <sub>Files: [SVG](diagrams/01-system-context.svg) · [PNG](diagrams/01-system-context.png) · [Mermaid source](diagrams/src/01-system-context.mmd)</sub>
 
@@ -12,7 +12,7 @@
 %%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"nodeSpacing":28,"rankSpacing":44,"wrappingWidth":170,"padding":10}}}%%
 flowchart TB
   accTitle: Draskan system context
-  accDescr: The creator and three bots (Grok Bot, Grok and Grok Build) work with Draskan on the creator's Mac and iPhone. Bots write and edit drafts, and Grok Bot can also change settings. Only the creator presses Publish. Draskan then publishes through X API v2 with the creator's own OAuth 1.0a keys. An accounts service gets only a post id and a time; iCloud only carries an encrypted presence record.
+  accDescr: The creator and three bots (Grok Bot, Grok and Grok Build) work with Draskan on the creator's Mac and iPhone. Bots write and edit drafts, and Grok Bot can also change settings. Only the creator presses Publish. Draskan then publishes through X API v2 with the creator's own OAuth 1.0a keys. An accounts service handles sign-in, entitlement and a publish counter and never receives keys, text or media; iCloud only carries an encrypted presence record.
   subgraph T["Draskan: system context (C4 level 1)"]
     direction TB
     creator["<b>Creator</b><br/>[Person]<br/>reviews every draft and presses Publish"]:::person
@@ -28,7 +28,7 @@ flowchart TB
       ios["<b>Draskan iPhone</b><br/>[iOS app]<br/>publishes only when unpaired"]:::app
       mac <-->|"posts, media, keys over an encrypted direct link"| ios
     end
-    subgraph EXT["External systems"]
+    subgraph EXT[" "]
       direction LR
       x["<b>X API v2</b><br/>[External]<br/>media upload, create post"]:::ext
       acc["<b>Accounts service</b><br/>[Macrodark]<br/>sign-in, entitlement, counter"]:::ext
@@ -37,7 +37,7 @@ flowchart TB
     BOTS -->|"draft files or local tool calls: drafts and edits"| DEV
     creator ==>|"approves: presses Publish"| DEV
     DEV -->|"HTTPS, OAuth 1.0a with the creator's keys"| x
-    DEV -->|"post id and publish time only"| acc
+    DEV -->|"sign-in, counter; never keys, text or media"| acc
     DEV -.->|"encrypted presence record"| icl
   end
   subgraph LEG["Legend"]
@@ -75,7 +75,7 @@ flowchart TB
 | Draskan desktop | Local engine and window. When paired, the only publisher to X | — |
 | Draskan iPhone | Compose, review, mirror; publishes only when unpaired | — |
 | X API v2 | Destination of approved posts | HTTPS, OAuth 1.0a with the creator's keys: media upload, create post, one `users/me` read |
-| Accounts service | Sign-in, entitlement and a count of real publishes | A post id and a publish time; never text, media or keys |
+| Accounts service | Sign-in, entitlement and a count of real publishes | A post id, a publish time and the two caps; never text, media or keys |
 | The creator's iCloud | Rendezvous only | An encrypted presence record; no posts, media or keys |
 
 The accounts service is operated by Macrodark. Content sync does not go through it, and the website does not host the creator's queue. No bot has a publish operation ([decision 0007](../decisions/0007-draft-tools-never-publish.md)).

@@ -1,32 +1,33 @@
 %%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"nodeSpacing":28,"rankSpacing":44,"wrappingWidth":170,"padding":10}}}%%
 flowchart TB
   accTitle: From a bot draft to a post on X
-  accDescr: A bot writes a draft into an inbox folder or through the local tools module. Draskan validates it and queues it as pending. The bot may edit its own pending draft. Only the creator presses Publish. Draskan checks the gates, uploads media and creates the post through X API v2 with the creator's keys, then reports only the post id and time to the accounts service. A timeout or server error on create is not retried.
+  accDescr: A bot writes a draft as an inbox file with its media, or through the local tools module, which creates the text first and attaches media afterwards. Draskan validates the draft before saving it and queues it as pending. A bot may edit a pending draft it created through the tools module. Only the creator presses Publish. Draskan checks the gates in order, uploads the media one by one, then creates the post through X API v2 with the creator's keys. If X returns a post id the post is marked published and then reported to the accounts service. If X refuses, nothing is posted and the draft stays pending. A timeout, a server error or an interrupted create is not retried: the draft is marked uncertain.
   subgraph T["Draskan: from a bot draft to a post on X (sequence of messages)"]
     direction TB
     B["<b>Grok Bot, Grok or<br/>Grok Build</b><br/>[Bot]"]:::bot
-    m1["draft JSON and media<br/>(inbox file or tools module)"]:::lbl
+    m1["inbox: draft JSON with its media<br/>tools module: text first,<br/>media attached after queueing"]:::lbl
     E["<b>Draskan desktop</b><br/>[Creator's Mac, trust boundary]"]:::app
-    m2["validate: schema, channel, no links,<br/>25,000 chars, media rules"]:::lbl
+    m2["validate before saving: schema, media file names,<br/>channel, 25,000 chars, no links, media rules"]:::lbl
     altinv{"invalid or valid?"}:::choice
-    rej["invalid: file moved to .rejected<br/>with a reason"]:::deny
-    q["valid: queued as pending,<br/>source = bot channel"]:::app
-    opt["the bot revises its own pending draft"]:::lbl
+    rej["invalid: an inbox file is moved to .rejected<br/>with a reason; a tool call gets the error"]:::deny
+    q["valid: queued as pending, source = bot channel;<br/>an inbox file is moved to .imported"]:::app
+    opt["optional: a bot revises a pending draft<br/>it created through the tools module"]:::lbl
     ed["edit text, attach or remove<br/>image or video"]:::lbl
     upd["updated draft"]:::lbl
     C["<b>Creator</b><br/>[Person]"]:::person
     appr["reviews the draft and presses Publish<br/>(person approves)"]:::approve
-    gates["gates: keys present, shared lock, 2-min gap,<br/>daily and monthly caps, entitlement"]:::lbl
+    gates["gates in order: account session, keys present, one publish at a time,<br/>shared lock, uncertain hold, 2-min gap, monthly and daily caps,<br/>entitlement; then the shared lock starts"]:::lbl
     X["<b>X API v2</b><br/>[External]"]:::ext
-    up["POST /2/media/upload (image) or<br/>initialize, append, finalize (video, GIF)"]:::lbl
-    mid["media ids"]:::lbl
+    up["media one by one: POST /2/media/upload (image) or<br/>initialize, append, finalize (video, GIF)"]:::lbl
+    mid["media ids; a video waits while X processes it;<br/>the attempt is journaled before create"]:::lbl
     tw["POST /2/tweets with text and media ids,<br/>OAuth 1.0a with the creator's keys"]:::lbl
-    altok{"created, or timeout or 5xx?"}:::choice
+    altok{"created, refused,<br/>or no clear answer?"}:::choice
     pid["created: post id"]:::lbl
     A["<b>Accounts service</b><br/>[External]"]:::ext
-    pt["post id and publish time"]:::lbl
-    pub["published"]:::app
-    unc["timeout or 5xx: marked uncertain,<br/>not retried, check the X profile"]:::deny
+    ref["refused by X: nothing posted, the draft stays<br/>pending with the error (a failed media upload<br/>ends the same way)"]:::deny
+    pt["counter: post id and publish time,<br/>plus your two caps (when signed in)"]:::lbl
+    pub["marked published, shared lock confirmed"]:::app
+    unc["timeout, 5xx or interrupted create: marked<br/>uncertain, not retried, held 10 min,<br/>check the X profile"]:::deny
     nopub["No bot channel has a publish operation."]:::deny
     B --> m1 --> E --> m2 --> altinv
     altinv --> rej
@@ -35,10 +36,10 @@ flowchart TB
     C --> appr --> gates --> up --> X
     X --> mid --> tw --> altok
     altok --> pid
-    pid --> pt --> A
-    pid --> pub
+    pid --> pub --> pt --> A
+    altok --> ref
     altok --> unc
-    pub ~~~ nopub
+    ref ~~~ nopub
     unc ~~~ nopub
   end
   subgraph LEG["Legend"]

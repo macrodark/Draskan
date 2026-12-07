@@ -2,7 +2,7 @@
 
 **Question:** where do the creator's X keys live, who can write them, and who never sees them? Notation: data flow.
 
-<p align="center"><img src="diagrams/07-key-handling.svg" width="749" alt="The creator pastes four OAuth 1.0a values. On the Mac they are stored in an encrypted file; on the iPhone in the Keychain. After pairing they are copied over the encrypted direct link. Grok Bot can save, replace or delete them on the Mac but never read them back, and those values pass through Grok Bot's own service. Grok and Grok Build have no key access. The accounts service never receives keys. Only the device that publishes signs requests to X API v2."></p>
+<p align="center"><img src="diagrams/07-key-handling.svg" width="750" alt="The creator pastes four OAuth 1.0a values. On the Mac they are stored in an encrypted file; on the iPhone in the Keychain. After pairing they are copied over the encrypted direct link. Grok Bot can save, replace or delete them on the Mac but never read them back, and those values pass through Grok Bot's own service. Grok and Grok Build have no key access. The accounts service never receives keys. Only the device that publishes signs requests to X API v2."></p>
 
 <sub>Files: [SVG](diagrams/07-key-handling.svg) · [PNG](diagrams/07-key-handling.png) · [Mermaid source](diagrams/src/07-key-handling.mmd)</sub>
 
@@ -18,8 +18,9 @@ flowchart TB
     creator["<b>Creator</b><br/>[Person]<br/>pastes 4 OAuth 1.0a values"]:::person
     gb["<b>Grok Bot</b><br/>[Bot, own service]<br/>write-only, Mac only;<br/>values pass through its service"]:::bot
     other["<b>Grok, Grok Build</b><br/>[Bots]<br/>no key operation"]:::deny
-    subgraph DEV["Trust boundary: creator's devices"]
+    subgraph DEV[" "]
       direction LR
+      devl["<b>Trust boundary: creator's devices</b>"]:::cap
       dk["<b>Desktop key store</b><br/>[encrypted file on the Mac]"]:::store
       pk["<b>iPhone Keychain</b><br/>[this device only]"]:::store
       dk <-->|"copied after pairing, encrypted direct link"| pk
@@ -53,6 +54,7 @@ flowchart TB
   classDef ext fill:#FFFFFF,stroke:#4B5563,stroke-width:1.5px,stroke-dasharray:5 4,color:#111827
   classDef approve fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#111827
   classDef deny fill:#FEE2E2,stroke:#991B1B,stroke-width:2px,stroke-dasharray:5 4,color:#111827
+  classDef cap fill:none,stroke:none,color:#111827
   classDef frame fill:#FFFFFF,stroke:#9CA3AF,stroke-width:1px,color:#111827
   class T frame
   linkStyle 1 stroke:#B45309,stroke-width:3px

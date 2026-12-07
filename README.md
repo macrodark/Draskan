@@ -7,7 +7,7 @@
 <p align="center">
   <img src="architecture/diagrams/animated/draskan-flow-animated.svg" width="880" alt="Animated flow in five stages: a bot writes a draft; Draskan validates it in an inbox folder or through the local tools module; the draft waits as pending in the queue on the creator's Mac; the creator presses Publish; Draskan uploads media and creates the post on X API v2 with the creator's keys.">
 </p>
-<p align="center"><sub>Animated, 10 s loop; motion stops when reduced motion is on. Static version: <a href="architecture/diagrams/04-data-pass.svg">sequence diagram</a> · <a href="architecture/04-data-pass.md">data path</a>.</sub></p>
+<p align="center"><sub>Animated, 10 s loop; motion stops when reduced motion is on. Static version: <a href="architecture/diagrams/04-data-pass.svg">step-by-step diagram</a> · <a href="architecture/04-data-pass.md">data path</a>.</sub></p>
 
 ## At a glance
 
@@ -36,7 +36,7 @@
 <p align="center">
   <img src="architecture/diagrams/animated/grok-bot-settings-animated.svg" width="880" alt="Animated: Grok Bot sends local commands on the creator's Mac. Four requests appear in turn: editing its own pending draft is applied; changing the daily cap is applied and syncs to the iPhone; saving the X keys works but the values are never read back; a publish request is refused because no publish operation exists.">
 </p>
-<p align="center"><sub>Animated, 10 s loop. Static version: <a href="architecture/diagrams/08-bot-settings-sequence.svg">sequence diagram</a>.</sub></p>
+<p align="center"><sub>Animated, 10 s loop. Static version: <a href="architecture/diagrams/08-bot-settings-sequence.svg">step-by-step diagram</a>.</sub></p>
 
 **One thing to know.** Grok Bot runs in its own service. If the creator asks it to save the X keys, the key values pass through that service on the way to the Mac; typing the keys into Draskan avoids this. Draskan never returns them to any bot, and Grok and Grok Build have no key access. See [decision 0008](decisions/0008-grok-bot-controls-settings-and-writes-keys.md).
 
@@ -52,12 +52,12 @@
 | [Bot access](architecture/08-bot-access.md) | Access gates and sequence | What can each bot reach, and behind which gate? |
 
 <p align="center">
-  <img src="architecture/diagrams/01-system-context.svg" width="760" alt="C4 system context. The creator approves by pressing Publish. Three bots, Grok Bot, Grok and Grok Build, each running in its own service, send drafts and edits to Draskan on the creator's devices as files or local tool calls. Draskan desktop and Draskan iPhone share posts, media and keys over an encrypted direct link. The devices publish to X API v2 over HTTPS with OAuth 1.0a and the creator's keys, send only a post id and publish time to the accounts service, and use iCloud only for an encrypted presence record.">
+  <img src="architecture/diagrams/01-system-context.svg" width="762" alt="C4 system context. The creator approves by pressing Publish. Three bots, Grok Bot, Grok and Grok Build, each running in its own service, send drafts and edits to Draskan on the creator's devices as files or local tool calls. Draskan desktop and Draskan iPhone share posts, media and keys over an encrypted direct link. The devices publish to X API v2 over HTTPS with OAuth 1.0a and the creator's keys, send a post id, a publish time and the two caps to the accounts service, and use iCloud only for an encrypted presence record.">
 </p>
 
 Three properties drive the design:
 1. **A person approves every post.** Bots and tools prepare; the creator publishes ([decision 0007](decisions/0007-draft-tools-never-publish.md)).
-2. **On-device content.** Drafts, media and X keys stay on the creator's iPhone and Mac. The accounts service receives a post id and a publish time, never text, media or keys ([decision 0002](decisions/0002-on-device-content-and-credentials.md)).
+2. **On-device content.** Drafts, media and X keys stay on the creator's iPhone and Mac. The accounts service receives a post id, a publish time and the two caps, never text, media or keys ([decision 0002](decisions/0002-on-device-content-and-credentials.md)).
 3. **One publisher and a measured pace.** When paired, only the Mac publishes. After each post both devices wait 2–3 minutes; default caps are 67 posts a day and 2000 a month ([rate limits](architecture/05-rate-limits.md)).
 
 A create on X that times out or returns a server error is not retried, so a slow network cannot post twice ([decision 0005](decisions/0005-do-not-retry-an-ambiguous-create-on-x.md)).

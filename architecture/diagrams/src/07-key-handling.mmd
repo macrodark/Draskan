@@ -7,8 +7,9 @@ flowchart TB
     creator["<b>Creator</b><br/>[Person]<br/>pastes 4 OAuth 1.0a values"]:::person
     gb["<b>Grok Bot</b><br/>[Bot, own service]<br/>write-only, Mac only;<br/>values pass through its service"]:::bot
     other["<b>Grok, Grok Build</b><br/>[Bots]<br/>no key operation"]:::deny
-    subgraph DEV["Trust boundary: creator's devices"]
+    subgraph DEV[" "]
       direction LR
+      devl["<b>Trust boundary: creator's devices</b>"]:::cap
       dk["<b>Desktop key store</b><br/>[encrypted file on the Mac]"]:::store
       pk["<b>iPhone Keychain</b><br/>[this device only]"]:::store
       dk <-->|"copied after pairing, encrypted direct link"| pk
@@ -42,6 +43,7 @@ flowchart TB
   classDef ext fill:#FFFFFF,stroke:#4B5563,stroke-width:1.5px,stroke-dasharray:5 4,color:#111827
   classDef approve fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#111827
   classDef deny fill:#FEE2E2,stroke:#991B1B,stroke-width:2px,stroke-dasharray:5 4,color:#111827
+  classDef cap fill:none,stroke:none,color:#111827
   classDef frame fill:#FFFFFF,stroke:#9CA3AF,stroke-width:1px,color:#111827
   class T frame
   linkStyle 1 stroke:#B45309,stroke-width:3px
