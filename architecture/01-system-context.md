@@ -15,7 +15,7 @@ flowchart TB
   accDescr: The creator and three bots (Grok Bot, Grok and Grok Build) work with Draskan on the creator's Mac and iPhone. Bots write and edit drafts, and Grok Bot can also change settings. Only the creator presses Publish. Draskan then publishes through X API v2 with the creator's own OAuth 1.0a keys. An accounts service handles sign-in, entitlement and a publish counter and never receives keys, text or media; iCloud only carries an encrypted presence record.
   subgraph T["Draskan: system context (C4 level 1)"]
     direction TB
-    creator["<b>Creator</b><br/>[Person]<br/>reviews every draft and presses Publish"]:::person
+    creator["<b>Creator</b><br/>[Person]<br/>reviews every draft, can edit it,<br/>and presses Publish"]:::person
     subgraph BOTS["Trust boundary: bots, each in its own service"]
       direction LR
       gb["<b>Grok Bot</b><br/>[Bot]<br/>writes, edits, changes settings"]:::bot

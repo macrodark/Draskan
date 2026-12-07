@@ -11,7 +11,7 @@ flowchart TB
     altinv{"invalid or valid?"}:::choice
     rej["invalid: an inbox file is moved to .rejected<br/>with a reason; a tool call gets the error"]:::deny
     q["valid: queued as pending, source = bot channel;<br/>an inbox file is moved to .imported"]:::app
-    opt["optional: a bot revises a pending draft<br/>it created through the tools module"]:::lbl
+    opt["optional: a pending draft is revised by the creator,<br/>or by the bot that created it through the tools module"]:::lbl
     ed["edit text, attach or remove<br/>image or video"]:::lbl
     upd["updated draft"]:::lbl
     C["<b>Creator</b><br/>[Person]"]:::person

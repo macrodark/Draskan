@@ -15,7 +15,7 @@ flowchart TB
       direction TB
       intents["<b>App Intents</b><br/>[Grok Bot settings]<br/>session token, app open"]:::app
       iinbox["<b>Inbox folders</b><br/>[Files app]<br/>one per bot channel"]:::store
-      app["<b>iPhone app</b><br/>[SwiftUI]<br/>queue, review, Publish;<br/>asks the Mac when paired"]:::approve
+      app["<b>iPhone app</b><br/>[SwiftUI]<br/>queue, review, edit,<br/>Publish; asks the Mac<br/>when paired"]:::approve
       kc["<b>Keychain</b><br/>[this device only]"]:::store
       intents -->|"settings changes"| app
       iinbox -->|"validated JSON and media"| app

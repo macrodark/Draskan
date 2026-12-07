@@ -91,7 +91,7 @@ flowchart TB
 
 ## Draskan iPhone
 
-<p align="center"><img src="diagrams/02-containers-iphone.svg" width="819" alt="On the creator's iPhone, the creator uses the app. Bots leave drafts in inbox folders in the Files app, and Grok Bot can change settings through App Intents with a session it got from a one-time code, only while Draskan is open. The app keeps the X keys in the device Keychain, publishes through X API v2 only when it is unpaired, and otherwise asks the Mac to publish over the encrypted direct link."></p>
+<p align="center"><img src="diagrams/02-containers-iphone.svg" width="822" alt="On the creator's iPhone, the creator uses the app. Bots leave drafts in inbox folders in the Files app, and Grok Bot can change settings through App Intents with a session it got from a one-time code, only while Draskan is open. The app keeps the X keys in the device Keychain, publishes through X API v2 only when it is unpaired, and otherwise asks the Mac to publish over the encrypted direct link."></p>
 
 <sub>Files: [SVG](diagrams/02-containers-iphone.svg) · [PNG](diagrams/02-containers-iphone.png) · [Mermaid source](diagrams/src/02-containers-iphone.mmd)</sub>
 
@@ -115,7 +115,7 @@ flowchart TB
       direction TB
       intents["<b>App Intents</b><br/>[Grok Bot settings]<br/>session token, app open"]:::app
       iinbox["<b>Inbox folders</b><br/>[Files app]<br/>one per bot channel"]:::store
-      app["<b>iPhone app</b><br/>[SwiftUI]<br/>queue, review, Publish;<br/>asks the Mac when paired"]:::approve
+      app["<b>iPhone app</b><br/>[SwiftUI]<br/>queue, review, edit,<br/>Publish; asks the Mac<br/>when paired"]:::approve
       kc["<b>Keychain</b><br/>[this device only]"]:::store
       intents -->|"settings changes"| app
       iinbox -->|"validated JSON and media"| app
