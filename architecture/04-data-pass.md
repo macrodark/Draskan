@@ -1,62 +1,83 @@
 # 04 — Data path
 
-**Question:** how does a draft from a bot become a post on X? Two views: a sequence for the messages, and a state machine for the draft's lifecycle. An [animated version](diagrams/animated/draskan-flow-animated.svg) of the main path is on the [repository home](../README.md).
+**Question:** how does a draft from a bot become a post on X? Two views: a sequence of messages, drawn top to bottom so every label stays off the lines, and a state machine for the draft's lifecycle. An [animated version](diagrams/animated/draskan-flow-animated.svg) of the main path is on the [repository home](../README.md).
 
-## Sequence
+## Sequence of messages
 
-<p align="center"><img src="diagrams/04-data-pass.svg" width="818" alt="A bot writes a draft into an inbox folder or through the local tools module. Draskan validates it and queues it as pending. The bot may edit its own pending draft. Only the creator presses Publish. Draskan checks the gates, uploads media and creates the post through X API v2 with the creator's keys, then reports only the post id and time to the accounts service. A timeout or server error on create is not retried."></p>
+<p align="center"><img src="diagrams/04-data-pass.svg" width="749" alt="A bot writes a draft into an inbox folder or through the local tools module. Draskan validates it and queues it as pending. The bot may edit its own pending draft. Only the creator presses Publish. Draskan checks the gates, uploads media and creates the post through X API v2 with the creator's keys, then reports only the post id and time to the accounts service. A timeout or server error on create is not retried."></p>
 
 <sub>Files: [SVG](diagrams/04-data-pass.svg) · [PNG](diagrams/04-data-pass.png) · [Mermaid source](diagrams/src/04-data-pass.mmd)</sub>
 
 <details><summary>Mermaid version (rendered by GitHub from the same source)</summary>
 
 ```mermaid
-%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","actorBkg":"#F3F4F6","actorBorder":"#374151","actorTextColor":"#111827","actorLineColor":"#6B7280","signalColor":"#374151","signalTextColor":"#111827","noteBkgColor":"#FFFFFF","noteTextColor":"#111827","noteBorderColor":"#6B7280","labelBoxBkgColor":"#E5E7EB","labelBoxBorderColor":"#374151","labelTextColor":"#111827","loopTextColor":"#111827","activationBkgColor":"#E5E7EB","activationBorderColor":"#374151","sequenceNumberColor":"#FFFFFF"},"sequence":{"mirrorActors":false,"wrap":true,"width":116,"actorMargin":18,"messageFontSize":14,"noteFontSize":14,"actorFontSize":14,"messageMargin":30,"boxMargin":8,"noteMargin":8}}}%%
-sequenceDiagram
+%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"nodeSpacing":28,"rankSpacing":44,"wrappingWidth":170,"padding":10}}}%%
+flowchart TB
   accTitle: From a bot draft to a post on X
   accDescr: A bot writes a draft into an inbox folder or through the local tools module. Draskan validates it and queues it as pending. The bot may edit its own pending draft. Only the creator presses Publish. Draskan checks the gates, uploads media and creates the post through X API v2 with the creator's keys, then reports only the post id and time to the accounts service. A timeout or server error on create is not retried.
-  box rgb(237,233,254) Bots
-    participant B as Grok Bot, Grok or Grok Build
+  subgraph T["Draskan: from a bot draft to a post on X (sequence of messages)"]
+    direction TB
+    B["<b>Grok Bot, Grok or<br/>Grok Build</b><br/>[Bot]"]:::bot
+    m1["draft JSON and media<br/>(inbox file or tools module)"]:::lbl
+    E["<b>Draskan desktop</b><br/>[Creator's Mac, trust boundary]"]:::app
+    m2["validate: schema, channel, no links,<br/>25,000 chars, media rules"]:::lbl
+    altinv{"invalid or valid?"}:::choice
+    rej["invalid: file moved to .rejected<br/>with a reason"]:::deny
+    q["valid: queued as pending,<br/>source = bot channel"]:::app
+    opt["the bot revises its own pending draft"]:::lbl
+    ed["edit text, attach or remove<br/>image or video"]:::lbl
+    upd["updated draft"]:::lbl
+    C["<b>Creator</b><br/>[Person]"]:::person
+    appr["reviews the draft and presses Publish<br/>(person approves)"]:::approve
+    gates["gates: keys present, shared lock, 2-min gap,<br/>daily and monthly caps, entitlement"]:::lbl
+    X["<b>X API v2</b><br/>[External]"]:::ext
+    up["POST /2/media/upload (image) or<br/>initialize, append, finalize (video, GIF)"]:::lbl
+    mid["media ids"]:::lbl
+    tw["POST /2/tweets with text and media ids,<br/>OAuth 1.0a with the creator's keys"]:::lbl
+    altok{"created, or timeout or 5xx?"}:::choice
+    pid["created: post id"]:::lbl
+    A["<b>Accounts service</b><br/>[External]"]:::ext
+    pt["post id and publish time"]:::lbl
+    pub["published"]:::app
+    unc["timeout or 5xx: marked uncertain,<br/>not retried, check the X profile"]:::deny
+    nopub["No bot channel has a publish operation."]:::deny
+    B --> m1 --> E --> m2 --> altinv
+    altinv --> rej
+    altinv --> q
+    q --> opt --> ed --> upd --> C
+    C --> appr --> gates --> up --> X
+    X --> mid --> tw --> altok
+    altok --> pid
+    pid --> pt --> A
+    pid --> pub
+    altok --> unc
+    pub ~~~ nopub
+    unc ~~~ nopub
   end
-  box rgb(220,252,231) Creator's Mac
-    participant E as Draskan desktop
+  subgraph LEG["Legend"]
+    direction LR
+    l1["Person"]:::person
+    l2["Bot"]:::bot
+    l3["Draskan component"]:::app
+    l4["Data store"]:::store
+    l5["External system"]:::ext
+    l6["Person approves"]:::approve
+    l7["Not permitted"]:::deny
+    l1 ~~~ l2 ~~~ l3 ~~~ l4
+    l5 ~~~ l6 ~~~ l7
   end
-  box rgb(219,234,254) Person
-    participant C as Creator
-  end
-  box rgb(255,255,255) External
-    participant X as X API v2
-    participant A as Accounts service
-  end
-  rect rgb(255,255,255)
-  Note over B,A: Draskan: from a bot draft to a post on X (sequence). Solid arrow = request, dashed = reply. Shaded boxes: bots, the creator's Mac (trust boundary), person, external.
-  B->>E: draft JSON and media (inbox file or tools module)
-  Note over E,C: validate: schema, channel, no links, 25,000 chars, media rules
-  alt invalid
-    E-->>B: file moved to .rejected with a reason
-  else valid
-    Note over E,C: queued as pending, source = bot channel
-  end
-  opt the bot revises its own pending draft
-    B->>E: edit text, attach or remove image or video
-    E-->>B: updated draft
-  end
-  rect rgb(254,243,199)
-    C->>E: reviews the draft and presses Publish (person approves)
-  end
-  Note over E,C: gates: keys present, shared lock, 2-min gap, daily and monthly caps, entitlement
-  E->>X: POST /2/media/upload (image) or initialize, append, finalize (video, GIF)
-  X-->>E: media ids
-  E->>X: POST /2/tweets with text and media ids, OAuth 1.0a with the creator's keys
-  alt created
-    X-->>E: post id
-    E->>A: post id and publish time
-    E-->>C: published
-  else timeout or 5xx
-    E-->>C: marked uncertain, not retried, check the X profile
-  end
-  Note over B,E: No bot channel has a publish operation.
-  end
+  T ~~~ LEG
+  classDef person fill:#DBEAFE,stroke:#1E3A8A,stroke-width:2px,color:#111827
+  classDef bot fill:#EDE9FE,stroke:#5B21B6,stroke-width:2px,color:#111827
+  classDef app fill:#DCFCE7,stroke:#166534,stroke-width:2px,color:#111827
+  classDef store fill:#F3F4F6,stroke:#374151,stroke-width:1.5px,color:#111827
+  classDef ext fill:#FFFFFF,stroke:#4B5563,stroke-width:1.5px,stroke-dasharray:5 4,color:#111827
+  classDef approve fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#111827
+  classDef deny fill:#FEE2E2,stroke:#991B1B,stroke-width:2px,stroke-dasharray:5 4,color:#111827
+  classDef lbl fill:#FFFFFF,stroke:#6B7280,stroke-width:1px,color:#111827
+  classDef choice fill:#F3F4F6,stroke:#374151,stroke-width:1.5px,color:#111827
+  classDef frame fill:#FFFFFF,stroke:#9CA3AF,stroke-width:1px,color:#111827
+  class T frame
 ```
 
 </details>

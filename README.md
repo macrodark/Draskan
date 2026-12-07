@@ -1,6 +1,6 @@
 # Draskan
 
-**Draskan is a macOS and iPhone app where Grok Bot and the bots Grok and Grok Build write and edit posts for X, a person approves each one, and Draskan publishes it through the X API v2 with the creator's own OAuth 1.0a keys.** Bots can draft, revise and, in the case of Grok Bot, run the app's settings. No bot has a publish operation: every post on X starts with a person pressing Publish.
+**Draskan is a macOS and iPhone app where Grok Bot, Grok and Grok Build write and edit posts for X. A person approves each post, and Draskan publishes it through the X API v2 with the creator's own keys.** Grok Bot can also run the app's settings. No bot has a publish operation: every post on X starts with a person pressing Publish.
 
 **Status: pre-release.** Website: [draskan.com](https://draskan.com). Paid plans are described there and are not open for purchase yet. This repository is technical documentation; it does not contain the product source.
 

@@ -4,14 +4,14 @@
 
 ## Gates
 
-<p align="center"><img src="diagrams/08-bot-access.svg" width="835" alt="Every bot channel needs a token made on the Mac and bound to one channel. Grok, Grok Build and Grok Bot can create and edit only their own pending drafts. Grok Bot can also change settings, but only after the creator turns it on by hand, gives it a one-time code, and while Draskan is running. On the iPhone, Grok Bot uses App Intents with its own session and only while Draskan is open. No bot can publish, read keys, or touch the publish lock."></p>
+<p align="center"><img src="diagrams/08-bot-access.svg" width="879" alt="Every bot channel needs a token made on the Mac and bound to one channel. Grok, Grok Build and Grok Bot can create and edit only their own pending drafts. Grok Bot can also change settings, but only after the creator turns it on by hand, gives it a one-time code, and while Draskan is running. On the iPhone, Grok Bot uses App Intents with its own session and only while Draskan is open. No bot can publish, read keys, or touch the publish lock."></p>
 
 <sub>Files: [SVG](diagrams/08-bot-access.svg) · [PNG](diagrams/08-bot-access.png) · [Mermaid source](diagrams/src/08-bot-access.mmd)</sub>
 
 <details><summary>Mermaid version (rendered by GitHub from the same source)</summary>
 
 ```mermaid
-%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"nodeSpacing":28,"rankSpacing":44,"wrappingWidth":150,"padding":10}}}%%
+%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"15px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"defaultRenderer":"elk","nodeSpacing":12,"rankSpacing":24,"wrappingWidth":120,"padding":4}}}%%
 flowchart TB
   accTitle: What each bot can reach
   accDescr: Every bot channel needs a token made on the Mac and bound to one channel. Grok, Grok Build and Grok Bot can create and edit only their own pending drafts. Grok Bot can also change settings, but only after the creator turns it on by hand, gives it a one-time code, and while Draskan is running. On the iPhone, Grok Bot uses App Intents with its own session and only while Draskan is open. No bot can publish, read keys, or touch the publish lock.
@@ -23,34 +23,39 @@ flowchart TB
       gbd["<b>Grok Build</b><br/>[Bot]"]:::bot
       gb["<b>Grok Bot</b><br/>[Bot]"]:::bot
     end
+    i1["iPhone code, then session"]:::lbl
+    i2["tool calls"]:::lbl
+    i3["new drafts as inbox files,<br/>validated on import"]:::lbl
+    intents["<b>iPhone App Intents</b><br/>theme, notifications, caps, cache, sync;<br/>session token, app open"]:::app
     tok["<b>Channel token</b><br/>made on the Mac, stored as a hash,<br/>bound to one channel"]:::app
+    l4["Grok Bot"]:::lbl
+    l5["Grok, Grok Build"]:::lbl
     on["<b>Creator turns the channel on</b><br/>in Connect to Grok, by hand;<br/>Grok Bot can only turn itself off"]:::approve
     code["<b>One-time code</b><br/>creator chooses Yes, gives the code;<br/>10 min, single use, 5 tries"]:::approve
+    l6["linked"]:::lbl
+    l7["linked, Draskan running"]:::lbl
     drafts["<b>Draft operations</b><br/>create, edit, attach or remove image or video;<br/>own pending drafts only"]:::app
     settings["<b>Settings operations</b><br/>queue order, caps, theme, notifications,<br/>pairing, cache, X keys (write-only)"]:::app
-    intents["<b>iPhone App Intents</b><br/>theme, notifications, caps, cache, sync;<br/>session token, app open"]:::app
     never["<b>No bot can</b><br/>publish, change the publish lock,<br/>read X keys, buy, invite or sign out"]:::deny
-    BOTS -->|"new drafts as inbox files, validated on import"| drafts
-    BOTS -->|"tool calls"| tok
-    tok -->|"Grok, Grok Build"| drafts
-    tok -->|"Grok Bot"| on
-    on --> code
-    code -->|"linked, Draskan running"| settings
-    code -->|"linked"| drafts
-    gb -->|"iPhone code, then session"| intents
-    settings ~~~ never
+    gb --> i1 --> intents
+    BOTS --> i2 --> tok
+    BOTS --> i3 --> drafts
+    tok --> l4 --> on --> code
+    tok --> l5 --> drafts
+    code --> l6 --> drafts
+    code --> l7 --> settings --> never
   end
   subgraph LEG["Legend"]
     direction LR
     l1["Person"]:::person
     l2["Bot"]:::bot
     l3["Draskan component"]:::app
-    l4["Data store"]:::store
-    l5["External system"]:::ext
-    l6["Person approves"]:::approve
-    l7["Not permitted"]:::deny
-    l1 ~~~ l2 ~~~ l3 ~~~ l4
-    l5 ~~~ l6 ~~~ l7
+    l4x["Data store"]:::store
+    l5x["External system"]:::ext
+    l6x["Person approves"]:::approve
+    l7x["Not permitted"]:::deny
+    l1 ~~~ l2 ~~~ l3 ~~~ l4x
+    l5x ~~~ l6x ~~~ l7x
   end
   T ~~~ LEG
   classDef person fill:#DBEAFE,stroke:#1E3A8A,stroke-width:2px,color:#111827
@@ -60,6 +65,7 @@ flowchart TB
   classDef ext fill:#FFFFFF,stroke:#4B5563,stroke-width:1.5px,stroke-dasharray:5 4,color:#111827
   classDef approve fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#111827
   classDef deny fill:#FEE2E2,stroke:#991B1B,stroke-width:2px,stroke-dasharray:5 4,color:#111827
+  classDef lbl fill:#FFFFFF,stroke:#6B7280,stroke-width:1px,color:#111827
   classDef frame fill:#FFFFFF,stroke:#9CA3AF,stroke-width:1px,color:#111827
   class T frame
 ```
