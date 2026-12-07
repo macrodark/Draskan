@@ -4,14 +4,14 @@
 
 ## Sequence
 
-<p align="center"><img src="diagrams/04-data-pass.svg" width="845" alt="A bot writes a draft into an inbox folder or through the local tools module. Draskan validates it and queues it as pending. The bot may edit its own pending draft. Only the creator presses Publish. Draskan checks the gates, uploads media and creates the post through X API v2 with the creator's keys, then reports only the post id and time to the accounts service. A timeout or server error on create is not retried."></p>
+<p align="center"><img src="diagrams/04-data-pass.svg" width="818" alt="A bot writes a draft into an inbox folder or through the local tools module. Draskan validates it and queues it as pending. The bot may edit its own pending draft. Only the creator presses Publish. Draskan checks the gates, uploads media and creates the post through X API v2 with the creator's keys, then reports only the post id and time to the accounts service. A timeout or server error on create is not retried."></p>
 
 <sub>Files: [SVG](diagrams/04-data-pass.svg) · [PNG](diagrams/04-data-pass.png) · [Mermaid source](diagrams/src/04-data-pass.mmd)</sub>
 
 <details><summary>Mermaid version (rendered by GitHub from the same source)</summary>
 
 ```mermaid
-%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","actorBkg":"#F3F4F6","actorBorder":"#374151","actorTextColor":"#111827","actorLineColor":"#6B7280","signalColor":"#374151","signalTextColor":"#111827","noteBkgColor":"#FFFFFF","noteTextColor":"#111827","noteBorderColor":"#6B7280","labelBoxBkgColor":"#E5E7EB","labelBoxBorderColor":"#374151","labelTextColor":"#111827","loopTextColor":"#111827","activationBkgColor":"#E5E7EB","activationBorderColor":"#374151","sequenceNumberColor":"#FFFFFF"},"sequence":{"mirrorActors":false,"wrap":true,"width":120,"actorMargin":20,"messageFontSize":14,"noteFontSize":14,"actorFontSize":14,"messageMargin":30,"boxMargin":8,"noteMargin":8}}}%%
+%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","actorBkg":"#F3F4F6","actorBorder":"#374151","actorTextColor":"#111827","actorLineColor":"#6B7280","signalColor":"#374151","signalTextColor":"#111827","noteBkgColor":"#FFFFFF","noteTextColor":"#111827","noteBorderColor":"#6B7280","labelBoxBkgColor":"#E5E7EB","labelBoxBorderColor":"#374151","labelTextColor":"#111827","loopTextColor":"#111827","activationBkgColor":"#E5E7EB","activationBorderColor":"#374151","sequenceNumberColor":"#FFFFFF"},"sequence":{"mirrorActors":false,"wrap":true,"width":116,"actorMargin":18,"messageFontSize":14,"noteFontSize":14,"actorFontSize":14,"messageMargin":30,"boxMargin":8,"noteMargin":8}}}%%
 sequenceDiagram
   accTitle: From a bot draft to a post on X
   accDescr: A bot writes a draft into an inbox folder or through the local tools module. Draskan validates it and queues it as pending. The bot may edit its own pending draft. Only the creator presses Publish. Draskan checks the gates, uploads media and creates the post through X API v2 with the creator's keys, then reports only the post id and time to the accounts service. A timeout or server error on create is not retried.

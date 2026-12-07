@@ -4,14 +4,14 @@
 
 ## Gates
 
-<p align="center"><img src="diagrams/08-bot-access.svg" width="859" alt="Every bot channel needs a token made on the Mac and bound to one channel. Grok, Grok Build and Grok Bot can create and edit only their own pending drafts. Grok Bot can also change settings, but only after the creator turns it on by hand, gives it a one-time code, and while Draskan is running. On the iPhone, Grok Bot uses App Intents with its own session and only while Draskan is open. No bot can publish, read keys, or touch the publish lock."></p>
+<p align="center"><img src="diagrams/08-bot-access.svg" width="835" alt="Every bot channel needs a token made on the Mac and bound to one channel. Grok, Grok Build and Grok Bot can create and edit only their own pending drafts. Grok Bot can also change settings, but only after the creator turns it on by hand, gives it a one-time code, and while Draskan is running. On the iPhone, Grok Bot uses App Intents with its own session and only while Draskan is open. No bot can publish, read keys, or touch the publish lock."></p>
 
 <sub>Files: [SVG](diagrams/08-bot-access.svg) · [PNG](diagrams/08-bot-access.png) · [Mermaid source](diagrams/src/08-bot-access.mmd)</sub>
 
 <details><summary>Mermaid version (rendered by GitHub from the same source)</summary>
 
 ```mermaid
-%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"nodeSpacing":28,"rankSpacing":44,"wrappingWidth":170,"padding":10}}}%%
+%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"nodeSpacing":28,"rankSpacing":44,"wrappingWidth":150,"padding":10}}}%%
 flowchart TB
   accTitle: What each bot can reach
   accDescr: Every bot channel needs a token made on the Mac and bound to one channel. Grok, Grok Build and Grok Bot can create and edit only their own pending drafts. Grok Bot can also change settings, but only after the creator turns it on by hand, gives it a one-time code, and while Draskan is running. On the iPhone, Grok Bot uses App Intents with its own session and only while Draskan is open. No bot can publish, read keys, or touch the publish lock.
