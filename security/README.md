@@ -2,8 +2,11 @@
 
 This page summarizes controls that were checked in the product working tree labeled GOLD 0.1.0 (96) on 2026-12-06 (America/New_York). It is not a complete threat model and it does not include source, secrets or internal identifiers.
 
+## Bots never publish
+Grok Bot, Grok and Grok Build reach Draskan only through inbox folders on the creator's devices or a local tools module on the Mac (an owner-only local socket, no network port, off by default). Every tool call carries a token made on the Mac, stored as a hash and bound to one channel. No channel has a publish operation, and none can change the publish lock. Grok Bot's settings and key operations also need the creator to switch it on by hand and give it a one-time code (10 minutes, single use, 5 tries). See [bot access](../architecture/08-bot-access.md).
+
 ## X credentials stay on the device
-The creator's OAuth 1.0a credentials are stored on the iPhone in the device Keychain (not iCloud) and on the computer in an encrypted file. They move between those two devices only after pairing, over the encrypted direct link, and only for the owner. The accounts service does not receive them. See [key handling](../architecture/07-key-handling.md).
+The creator's OAuth 1.0a credentials are stored on the iPhone in the device Keychain (not iCloud) and on the computer in an encrypted file. They move between those two devices only after pairing, over the encrypted direct link, and only for the owner. The accounts service does not receive them. The one exception is chosen by the creator: when Grok Bot is asked to save the keys, the values pass through Grok Bot's own service on the way to the Mac; Draskan never returns them ([decision 0008](../decisions/0008-grok-bot-controls-settings-and-writes-keys.md)). See [key handling](../architecture/07-key-handling.md).
 
 The X client will only call allowlisted HTTPS endpoints on `api.x.com` (create tweet, chunked media upload, and one username read). Other URLs are refused.
 

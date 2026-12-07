@@ -1,104 +1,104 @@
 # Draskan
 
-A creator app on the iPhone and on the computer: write or edit a post, attach images or video, review it, and publish it to X with your own credentials. **Nothing posts automatically.**
+**Draskan is a macOS and iPhone app where Grok Bot and the bots Grok and Grok Build write and edit posts for X, a person approves each one, and Draskan publishes it through the X API v2 with the creator's own OAuth 1.0a keys.** Bots can draft, revise and, in the case of Grok Bot, run the app's settings. No bot has a publish operation: every post on X starts with a person pressing Publish.
 
-**Status: pre-release.** The public website is [draskan.com](https://draskan.com). Paid plans are described there and are not open for purchase yet. This repository is technical documentation. It does not contain the product source.
+**Status: pre-release.** Website: [draskan.com](https://draskan.com). Paid plans are described there and are not open for purchase yet. This repository is technical documentation; it does not contain the product source.
 
-## Table of contents
-- [Overview](#overview)
-- [Problem](#problem)
-- [System architecture](#system-architecture)
-- [How it works](#how-it-works)
-- [Stack](#stack)
-- [Testing](#testing)
-- [What's not in this repo](#whats-not-in-this-repo)
-- [Key design decisions](#key-design-decisions)
-- [Repository layout](#repository-layout)
-- [License](#license)
+<p align="center">
+  <img src="architecture/diagrams/animated/draskan-flow-animated.svg" width="880" alt="Animated flow in five stages: a bot writes a draft; Draskan validates it in an inbox folder or through the local tools module; the draft waits as pending in the queue on the creator's Mac; the creator presses Publish; Draskan uploads media and creates the post on X API v2 with the creator's keys.">
+</p>
+<p align="center"><sub>Animated, 10 s loop; motion stops when reduced motion is on. Static version: <a href="architecture/diagrams/04-data-pass.svg">sequence diagram</a> · <a href="architecture/04-data-pass.md">data path</a>.</sub></p>
 
-## Overview
-Draskan is a product of MACRODARK LLC. It is a bridge between the creator and X, not a hosted posting service. The creator supplies their own X developer credentials (OAuth 1.0a). Those credentials stay on the creator's devices. A person has to confirm Publish. Local tools can leave drafts in an inbox folder; they never publish.
+## At a glance
+
+| | |
+|---|---|
+| **What it is** | A local app on the creator's Mac and iPhone that turns drafts from people and bots into posts on X, at a measured pace |
+| **Who writes** | The creator, and the bots **Grok Bot**, **Grok** and **Grok Build**, each on its own channel |
+| **Who decides** | Only the creator. Publishing is a person pressing Publish in the app; no bot channel can reach it |
+| **How it posts** | X API v2 from the creator's device: media upload (images in one call; video and GIF in chunks), then create post. OAuth 1.0a with the creator's own keys |
+| **Where content lives** | On the creator's devices. No Macrodark server carries posts, media or X keys |
+| **Tested** | iPhone unit tests 428 of 429; desktop 98 of 101 files; Grok bot and tools module 13 of 14 files; accounts Worker 149 of 149. [Detail](#tested-and-not-tested) |
+| **Not tested** | A live post on a real X account (every test uses a mock), a run with the real Grok Bot service, Grok Bot saving X keys end to end, the Electron window, a packaged app |
+
+## How the bots, the creator and X work together
+
+| Role | Can do | Cannot do |
+|---|---|---|
+| **Grok Bot** (`grok-bot` channel) | Write and edit its own pending drafts, attach or remove images and video; read and change settings (queue order, daily and monthly caps, theme, notifications, pairing, cache); save or delete the X keys on the Mac, never read them back; on the iPhone, change settings through App Intents | Publish, change the publish lock, read X keys, buy, invite, sign out, turn itself on |
+| **Grok**, **Grok Build** (`grok`, `grok-build`) | Write drafts as inbox files; create and edit their own pending drafts and media through the local tools module | Settings, keys, publishing |
+| **Creator** | Everything in the app; the only one who presses Publish; turns each bot channel on and gives Grok Bot its one-time code | — |
+| **Draskan** | Validates every draft, keeps the queue, applies spacing and caps, publishes to X when the creator approves | Retry a create on X after a timeout or server error |
+| **X API v2** | Receives media and the post, signed with the creator's keys | — |
+
+**How a bot gets in.** Bots reach Draskan in two ways, both on the creator's devices: a JSON file and its media written into the bot's inbox folder, or a local tools module (MCP) that only the owner's account can reach and that is off until the creator switches it on. Every tool call carries a token made on the Mac, stored only as a hash and bound to one channel. Grok Bot's settings access needs three more things: the creator turns Grok Bot on by hand, chooses Yes on *Set up with Grok Bot?*, and gives it a one-time code (10 minutes, single use, 5 tries). On the iPhone, Grok Bot links with its own code and works only while Draskan is open. [Bot access](architecture/08-bot-access.md).
+
+<p align="center">
+  <img src="architecture/diagrams/animated/grok-bot-settings-animated.svg" width="880" alt="Animated: Grok Bot sends local commands on the creator's Mac. Four requests appear in turn: editing its own pending draft is applied; changing the daily cap is applied and syncs to the iPhone; saving the X keys works but the values are never read back; a publish request is refused because no publish operation exists.">
+</p>
+<p align="center"><sub>Animated, 10 s loop. Static version: <a href="architecture/diagrams/08-bot-settings-sequence.svg">sequence diagram</a>.</sub></p>
+
+**One thing to know.** Grok Bot runs in its own service. If the creator asks it to save the X keys, the key values pass through that service on the way to the Mac; typing the keys into Draskan avoids this. Draskan never returns them to any bot, and Grok and Grok Build have no key access. See [decision 0008](decisions/0008-grok-bot-controls-settings-and-writes-keys.md).
+
+## Architecture
+
+| Diagram | Notation | Question it answers |
+|---|---|---|
+| [System context](architecture/01-system-context.md) | C4 level 1 | Who and what does Draskan talk to? |
+| [Containers](architecture/02-containers.md) | C4 level 2, one diagram per device | What runs on the Mac and the iPhone, and how do bots enter? |
+| [Sync](architecture/03-sync.md) | Sequence | How do the two devices agree? |
+| [Data path](architecture/04-data-pass.md) | Sequence and state machine | How does a bot draft become a post on X? |
+| [Key handling](architecture/07-key-handling.md) | Data flow | Where do X keys live and who can write them? |
+| [Bot access](architecture/08-bot-access.md) | Access gates and sequence | What can each bot reach, and behind which gate? |
+
+<p align="center">
+  <img src="architecture/diagrams/01-system-context.svg" width="760" alt="C4 system context. The creator approves by pressing Publish. Three bots, Grok Bot, Grok and Grok Build, each running in its own service, send drafts and edits to Draskan on the creator's devices as files or local tool calls. Draskan desktop and Draskan iPhone share posts, media and keys over an encrypted direct link. The devices publish to X API v2 over HTTPS with OAuth 1.0a and the creator's keys, send only a post id and publish time to the accounts service, and use iCloud only for an encrypted presence record.">
+</p>
 
 Three properties drive the design:
-1. **On-device content.** Drafts, media and X credentials live on the creator's iPhone and computer. The accounts service does not carry post text, media or X keys ([key handling](architecture/07-key-handling.md), [security](security/README.md)).
-2. **One publisher when a computer is paired.** The computer is the only device that publishes to X. The iPhone publishes by itself only when it is not paired ([sync](architecture/03-sync.md)).
-3. **Pacing.** After a publish, both devices wait before the next one. Default caps are 67 posts a day and 2000 a month; the creator can change those caps ([rate limits](architecture/05-rate-limits.md)).
+1. **A person approves every post.** Bots and tools prepare; the creator publishes ([decision 0007](decisions/0007-draft-tools-never-publish.md)).
+2. **On-device content.** Drafts, media and X keys stay on the creator's iPhone and Mac. The accounts service receives a post id and a publish time, never text, media or keys ([decision 0002](decisions/0002-on-device-content-and-credentials.md)).
+3. **One publisher and a measured pace.** When paired, only the Mac publishes. After each post both devices wait 2–3 minutes; default caps are 67 posts a day and 2000 a month ([rate limits](architecture/05-rate-limits.md)).
 
-## Problem
-Creators draft on more than one device and post to X with their own developer account. The hard part is keeping the queue and the keys on their equipment, keeping the two devices in agreement, and publishing at a measured pace, without handing credentials or post content to a third-party posting server.
+A create on X that times out or returns a server error is not retried, so a slow network cannot post twice ([decision 0005](decisions/0005-do-not-retry-an-ambiguous-create-on-x.md)).
 
-## System architecture
-[System context](architecture/01-system-context.md) and [containers](architecture/02-containers.md) describe the parts that exist in the product.
+## Tested and not tested
+Runs against the product working tree labeled GOLD 0.1.0 (96), on 2026-12-06 and 2026-12-07 (America/New_York). Tests that call X use a mock; none posted to a live X account. Full notes: [testing](testing/README.md).
 
-- The **desktop app** (macOS) is a local engine and a window onto that engine. When a computer is paired, it is the only publisher to X.
-- The **iPhone app** composes, reviews and, when unpaired, can publish itself. When paired, it is a mirror and a remote control for the computer.
-- The two devices sync over an **encrypted direct link** on the internet. The creator's iCloud account is used only so the two devices can find each other. It does not carry posts, media or keys.
-- **draskan.com** explains the product and hosts account pages. The **accounts service** behind it handles sign-in, entitlement and a publish counter. It receives a post id and a publish time, never the text, the media or the X keys.
-- **X** is called only to upload media, create a post, and read the credential owner's username once.
+| Suite | Result | What it covers |
+|---|---|---|
+| iPhone unit tests (simulator) | 429 run, 428 passed, 1 failed | Includes the Grok Bot settings intents and session tests. The failure needs a local video harness that was not started |
+| Desktop `test-*.js` | 101 files, 98 passed, 3 not passed here | The 3 need Electron, a packaged app or a previous-version baseline |
+| Grok bots and tools module | 14 files, 13 passed, 1 not run | Tokens per channel, one-time code link, settings tools, refusal of publish and lock changes, isolation between channels. Not run: the test that installs the real Grok tool |
+| Accounts Worker | 149 passed, 0 failed | Accounts, entitlement and counters, no network |
+| i18n contract | 7 passed, 0 failed | 672 keys in 7 languages |
 
-```mermaid
-flowchart LR
-  Creator[Creator] --> Phone[Draskan on iPhone]
-  Creator --> Desk[Draskan on computer]
-  Phone -->|"encrypted direct link"| Desk
-  Phone -.->|"rendezvous only"| iCloud[The creator's iCloud]
-  Desk -.->|"rendezvous only"| iCloud
-  Desk -->|"accounts and publish count"| Accounts[Accounts service]
-  Phone -->|"accounts and publish count"| Accounts
-  Desk -->|"publish with the creator's own keys"| X[X]
-  Phone -->|"publish only when unpaired"| X
-  Bot[Local draft tools] -->|"inbox files or local MCP"| Desk
-  Bot -->|"inbox files"| Phone
-  Visitor[Anyone] --> Site[draskan.com]
-```
-
-## How it works
-A draft can be created in the app or dropped as a file into a local inbox folder (including a `grok-bot` channel used by Grok Bot, and an optional local MCP module). The importer validates the file, rejects it with a reason, or queues it. Links in the text are refused. Publish runs a sequence of checks, uploads media to X, then creates the post. If creating the post does not return a clear success, Draskan does not retry that create automatically, so a timeout cannot silently double-post. Detail: [data path](architecture/04-data-pass.md).
-
-How the two devices stay in agreement, including conflict rules and what is not synced, is in [sync](architecture/03-sync.md). Media rules are in [media](architecture/06-media.md).
+**Not tested:** a live post on X; Grok Bot through its real service; Grok Bot saving X keys (the operations are only checked for being present); the Electron window and a packaged, signed app; Windows and Linux builds. Known product issues are listed in the [testing notes](testing/README.md#known-issues).
 
 ## Stack
-Verified in the product working tree labeled GOLD 0.1.0 (96), on 2026-12-06 (America/New_York):
+Verified in that working tree:
 
 | Part | Stack |
 |---|---|
-| Computer | macOS desktop app, Electron 45.2.3, arm64 |
-| iPhone | SwiftUI app, iOS 17 or later, iPhone only; no third-party Swift packages |
-| Website | Static site at [draskan.com](https://draskan.com) |
-| Accounts | Cloudflare Worker and D1; accounts and counters only |
-| X client | OAuth 1.0a; allowlisted endpoints for tweets, chunked media upload, and one `users/me` read |
-| Desktop production npm packages | 35 packages, licenses MIT (28) or ISC (7). No GPL, LGPL, AGPL or MPL in that production set |
-
-Windows and Linux build scripts exist; they have not been proven here and are not claimed as supported.
-
-## Testing
-Evidence from runs on 2026-12-06 (America/New_York), against that same working tree. Full counts, failures and limits of the runs are in [testing](testing/README.md).
-
-| Suite | Result | Notes |
-|---|---|---|
-| iPhone unit tests (simulator, ad hoc signing) | 429 executed; 428 passed; 1 failed | The failed test needs a local video harness that was not started in that run |
-| Desktop `test-*.js` files | 101 files; 96 passed in the first 240 s batch; 98 passed after two isolated reruns; 3 did not pass in this environment | The two reruns were a native-helper test (the helper was missing from the test copy) and a four-video test that needed more than 240 s to finish after a successful mocked publish. The three that still did not pass here need Electron, a packaged app, or a previous-version baseline, none of which were in that environment. Detail is in the testing notes |
-| Accounts Worker tests | 149 passed, 0 failed | `node --test` on the Worker test tree, no network |
-| i18n contract | 7 passed, 0 failed | `i18n OK: 672 keys x 7 languages` |
-
-A website content test was also run. It is reported in the testing notes, including one failure caused by an incomplete documentation copy of the site tree, not by a live-site fetch.
+| Mac | Electron 45.2.3 window over a Node.js engine bound to loopback, arm64; 35 production npm packages, MIT (28) or ISC (7) |
+| iPhone | SwiftUI, iOS 17 or later, App Intents; no third-party Swift packages |
+| Bots | File inbox (`draskan.draft/1`) per channel; optional local MCP module; iPhone App Intents for Grok Bot |
+| X | X API v2, OAuth 1.0a, allowlisted endpoints only |
+| Sync | TLS 1.3 direct link with authenticated encryption; iCloud only for an encrypted presence record |
+| Accounts | Cloudflare Worker and D1: sign-in, entitlement, publish counter |
 
 ## What's not in this repo
-The product source, internal build settings, credentials, provisioning profiles, backups, and git history of the private working tree are not published here. Legal terms and privacy text live on the website: [Terms](https://draskan.com/terms/), [Privacy](https://draskan.com/privacy/).
-
-## Key design decisions
-Recorded with the reason, as verified in the product: [decisions](decisions/README.md).
+Product source, build settings, credentials, provisioning profiles, backups and the private history. Legal text is on the website: [Terms](https://draskan.com/terms/), [Privacy](https://draskan.com/privacy/).
 
 ## Repository layout
 | Path | Contents |
 |---|---|
-| [architecture/](architecture/README.md) | Context, containers, sync, data path, pacing, media, keys; diagrams as `.mmd`, `.svg` and `.png` |
+| [architecture/](architecture/README.md) | Context, containers, sync, data path, pacing, media, keys, bot access; diagrams as Mermaid source, SVG and PNG, plus two animated SVGs |
 | [decisions/](decisions/README.md) | Architecture decision records |
-| [security/](security/README.md) | Credentials, transport, inbox, retries |
-| [testing/](testing/README.md) | Test evidence |
+| [security/](security/README.md) | Bot access, credentials, transport, inbox, retries |
+| [testing/](testing/README.md) | Test evidence and known issues |
 | [demos/](demos/README.md) | Public homepage screenshot |
 | [GLOSSARY.md](GLOSSARY.md) | Terms used in these docs |
-| [LICENSE](LICENSE), [NOTICE](NOTICE) | License and notices |
 
 ## License
 Copyright (c) 2026 MACRODARK LLC. All rights reserved. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

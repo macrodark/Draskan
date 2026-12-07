@@ -26,7 +26,22 @@ Five files did not pass in the 240 s batch. Two of them passed when rerun in iso
 ### Website content test
 `python3 web/test_site.py` builds a fresh site tree and checks prices, legal anchors, links and that the committed `web/dist` matches the build. On a documentation copy that did not include `web/dist`, the run reported **113 passed, 1 failed** (`committed web/dist equals a fresh build`). That failure is a gap in the copy used for the run, not a live fetch of [draskan.com](https://draskan.com). The live site was reviewed separately; see [findings for the site](#public-site-review) below.
 
-Suites not run in this pass: desktop module suites (`direct-link`, `mcp-posts`), shared parity tests, and website end-to-end scripts that need a browser or a live accounts session.
+### Grok bots and tools module
+Run on 2026-12-07 (America/New_York) in a temporary copy of the same working tree, one process per `desktop/modules/mcp-posts/test/test-*.js` file, temporary home and data folders, X mocked, no network. **14 files: 13 passed, 1 not run.**
+
+| Covered | Files |
+|---|---|
+| Grok Bot settings tools: each setting changes and shows in the app; strict validation; non-Grok, forged and cross-channel callers and Grok Bot when off are refused; publish, lock and token names absent from every tool | `test-b49-grok-all-settings`, `test-b49-grok-only-settings` |
+| Fragile paths: socket closed without an answer, a setting that cannot be saved is rolled back, garbage input | `test-b49-hardening` |
+| One-time code link, end to end and unit | `test-grok-link-e2e`, `test-grok-link-unit` |
+| Grok Bot enqueues drafts but cannot publish or change the publish lock | `test-grok-enqueue-no-publish` |
+| Channel tokens, isolation between channels, token self-healing | `test-connect-grok-isolation`, `test-connect-grok-token-heal`, `test-mcp-posts-isolation` |
+| *Connect to Grok* switches and notice in the window | `test-connect-grok-toggle-ui`, `test-connect-grok-notice-ui` |
+| Draft and media operations over the local socket, plugin packaging | `test-mcp-posts-e2e`, `test-mcp-posts-plugin` |
+
+Not covered: the bots' save-keys and delete-keys operations are checked only for being present; no test saves or deletes keys through them. Not run: `test-connect-grok`, which installs the plugin with the real Grok command-line tool; it was left out so the run made no outside call. The iPhone Grok Bot settings and session tests are part of the iPhone unit run above.
+
+Suites not run in this pass: the `direct-link` desktop module suite, shared parity tests, website end-to-end scripts that need a browser or a live accounts session, and any run with the real Grok Bot service.
 
 ## Known issues
 
