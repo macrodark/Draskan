@@ -1,0 +1,38 @@
+%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"nodeSpacing":28,"rankSpacing":44,"wrappingWidth":170,"padding":10}}}%%
+stateDiagram-v2
+  accTitle: Draft lifecycle
+  accDescr: A draft enters as an inbox file or is created directly as pending. Invalid files are rejected. A pending draft can be edited or deleted. Only the creator moves it to publishing. Publishing ends as published, back to pending when X refused it, or uncertain after a timeout or server error until the creator checks X.
+  state "Draskan: draft lifecycle (state machine)" as L {
+    InboxFile: Inbox file
+    Rejected: Rejected, with a reason file
+    Pending: Pending in the queue
+    Trash: In trash
+    Publishing: Publishing
+    Uncertain: Pending, marked uncertain
+    Published: Published on X
+    [*] --> InboxFile: bot writes a file
+    [*] --> Pending: creator writes, or bot creates it through the tools module
+    InboxFile --> Rejected: fails validation
+    InboxFile --> Pending: imported
+    Pending --> Pending: edited by the creator, or by the bot that wrote it
+    Pending --> Trash: deleted
+    Pending --> Publishing: creator presses Publish
+    Publishing --> Published: X returns a post id
+    Publishing --> Pending: X refused, nothing posted
+    Publishing --> Uncertain: timeout or 5xx on create
+    Uncertain --> Pending: creator checks X, hold ends
+    Published --> [*]
+    Rejected --> [*]
+  }
+  classDef bot fill:#EDE9FE,stroke:#5B21B6,stroke-width:2px,color:#111827
+  classDef app fill:#DCFCE7,stroke:#166534,stroke-width:2px,color:#111827
+  classDef approve fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#111827
+  classDef deny fill:#FEE2E2,stroke:#991B1B,stroke-width:2px,color:#111827
+  classDef store fill:#F3F4F6,stroke:#374151,stroke-width:1.5px,color:#111827
+  classDef frame fill:#FFFFFF,stroke:#9CA3AF,color:#111827
+  class InboxFile bot
+  class Pending,Published app
+  class Publishing approve
+  class Rejected,Uncertain deny
+  class Trash store
+  class L frame

@@ -1,0 +1,40 @@
+%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","actorBkg":"#F3F4F6","actorBorder":"#374151","actorTextColor":"#111827","actorLineColor":"#6B7280","signalColor":"#374151","signalTextColor":"#111827","noteBkgColor":"#FFFFFF","noteTextColor":"#111827","noteBorderColor":"#6B7280","labelBoxBkgColor":"#E5E7EB","labelBoxBorderColor":"#374151","labelTextColor":"#111827","loopTextColor":"#111827","activationBkgColor":"#E5E7EB","activationBorderColor":"#374151","sequenceNumberColor":"#FFFFFF"},"sequence":{"mirrorActors":false,"wrap":true,"width":125,"actorMargin":22,"messageFontSize":14,"noteFontSize":14,"actorFontSize":14,"messageMargin":30,"boxMargin":8,"noteMargin":8}}}%%
+sequenceDiagram
+  accTitle: Grok Bot links and changes settings
+  accDescr: The creator turns Grok Bot on by hand and chooses Yes to set it up. Draskan shows a one-time code; the creator gives it to Grok Bot, which links with it through a local command the creator approves. Grok Bot can then read and change settings and save X keys without reading them back. A publish request has no tool and is refused. On the iPhone, Grok Bot links with its own code and uses App Intents while Draskan is open.
+  box rgb(219,234,254) Person
+    participant C as Creator
+  end
+  box rgb(237,233,254) Bots
+    participant G as Grok Bot
+  end
+  box rgb(220,252,231) Trust boundary: creator's devices
+    participant M as Draskan desktop
+    participant P as Draskan iPhone
+  end
+  rect rgb(255,255,255)
+  Note over C,P: Draskan: Grok Bot links and changes settings (sequence). Solid arrow = request, dashed = reply.
+  rect rgb(254,243,199)
+    C->>M: turns Grok Bot on and chooses Yes on Set up with Grok Bot (person approves)
+    M-->>C: one-time code, 10 min, single use, 5 tries
+    C->>G: gives the code in the chat
+  end
+  G->>M: link with the code (local command on the Mac)
+  M-->>G: connected
+  G->>M: read settings: queue order, caps, theme, notifications, link state
+  M-->>G: current values, no keys and no tokens
+  G->>M: set daily cap, queue order or theme (all or nothing)
+  M-->>G: applied, caps sync to the iPhone
+  G->>M: save X keys
+  M-->>G: saved, values never returned
+  G->>M: ask to publish a post
+  M-->>G: refused: no publish tool exists
+  rect rgb(254,243,199)
+    C->>P: chooses Yes on Set up with Grok Bot (person approves)
+    P-->>C: one-time code for the iPhone
+  end
+  G->>P: link intent with the code
+  P-->>G: session token, only its hash is kept
+  G->>P: theme, notifications, caps, clear cache or sync now
+  P-->>G: applied while Draskan is open
+  end

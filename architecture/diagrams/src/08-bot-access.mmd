@@ -1,0 +1,51 @@
+%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"nodeSpacing":28,"rankSpacing":44,"wrappingWidth":170,"padding":10}}}%%
+flowchart TB
+  accTitle: What each bot can reach
+  accDescr: Every bot channel needs a token made on the Mac and bound to one channel. Grok, Grok Build and Grok Bot can create and edit only their own pending drafts. Grok Bot can also change settings, but only after the creator turns it on by hand, gives it a one-time code, and while Draskan is running. On the iPhone, Grok Bot uses App Intents with its own session and only while Draskan is open. No bot can publish, read keys, or touch the publish lock.
+  subgraph T["Draskan: what each bot can reach (access gates)"]
+    direction TB
+    subgraph BOTS["Bots"]
+      direction LR
+      gk["<b>Grok</b><br/>[Bot]"]:::bot
+      gbd["<b>Grok Build</b><br/>[Bot]"]:::bot
+      gb["<b>Grok Bot</b><br/>[Bot]"]:::bot
+    end
+    tok["<b>Channel token</b><br/>made on the Mac, stored as a hash,<br/>bound to one channel"]:::app
+    on["<b>Creator turns the channel on</b><br/>in Connect to Grok, by hand;<br/>Grok Bot can only turn itself off"]:::approve
+    code["<b>One-time code</b><br/>creator chooses Yes, gives the code;<br/>10 min, single use, 5 tries"]:::approve
+    drafts["<b>Draft operations</b><br/>create, edit, attach or remove image or video;<br/>own pending drafts only"]:::app
+    settings["<b>Settings operations</b><br/>queue order, caps, theme, notifications,<br/>pairing, cache, X keys (write-only)"]:::app
+    intents["<b>iPhone App Intents</b><br/>theme, notifications, caps, cache, sync;<br/>session token, app open"]:::app
+    never["<b>No bot can</b><br/>publish, change the publish lock,<br/>read X keys, buy, invite or sign out"]:::deny
+    BOTS -->|"new drafts as inbox files, validated on import"| drafts
+    BOTS -->|"tool calls"| tok
+    tok -->|"Grok, Grok Build"| drafts
+    tok -->|"Grok Bot"| on
+    on --> code
+    code -->|"linked, Draskan running"| settings
+    code -->|"linked"| drafts
+    gb -->|"iPhone code, then session"| intents
+    settings ~~~ never
+  end
+  subgraph LEG["Legend"]
+    direction LR
+    l1["Person"]:::person
+    l2["Bot"]:::bot
+    l3["Draskan component"]:::app
+    l4["Data store"]:::store
+    l5["External system"]:::ext
+    l6["Person approves"]:::approve
+    l7["Not permitted"]:::deny
+    l1 ~~~ l2 ~~~ l3 ~~~ l4
+    l5 ~~~ l6 ~~~ l7
+  end
+  T ~~~ LEG
+  classDef person fill:#DBEAFE,stroke:#1E3A8A,stroke-width:2px,color:#111827
+  classDef bot fill:#EDE9FE,stroke:#5B21B6,stroke-width:2px,color:#111827
+  classDef app fill:#DCFCE7,stroke:#166534,stroke-width:2px,color:#111827
+  classDef store fill:#F3F4F6,stroke:#374151,stroke-width:1.5px,color:#111827
+  classDef ext fill:#FFFFFF,stroke:#4B5563,stroke-width:1.5px,stroke-dasharray:5 4,color:#111827
+  classDef approve fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#111827
+  classDef deny fill:#FEE2E2,stroke:#991B1B,stroke-width:2px,stroke-dasharray:5 4,color:#111827
+  classDef frame fill:#FFFFFF,stroke:#9CA3AF,stroke-width:1px,color:#111827
+  class T frame

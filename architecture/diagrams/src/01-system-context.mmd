@@ -1,13 +1,54 @@
-flowchart LR
-  Creator[Creator] --> Phone[Draskan on iPhone]
-  Creator --> Desk[Draskan on computer]
-  Phone -->|"encrypted direct link"| Desk
-  Phone -.->|"rendezvous only"| iCloud[The creator's iCloud]
-  Desk -.->|"rendezvous only"| iCloud
-  Desk -->|"accounts and publish count"| Accounts[Accounts service]
-  Phone -->|"accounts and publish count"| Accounts
-  Desk -->|"publish with the creator's own keys"| X[X]
-  Phone -->|"publish only when unpaired"| X
-  Bot[Local draft tools] -->|"inbox files or local MCP"| Desk
-  Bot -->|"inbox files"| Phone
-  Visitor[Anyone] --> Site[draskan.com]
+%%{init: {"theme":"base","fontFamily":"Arimo, Arial, Helvetica, sans-serif","themeVariables":{"fontFamily":"Arimo, Arial, Helvetica, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryTextColor":"#111827","primaryBorderColor":"#374151","lineColor":"#4B5563","secondaryColor":"#EDE9FE","tertiaryColor":"#FFFFFF","clusterBkg":"#F9FAFB","clusterBorder":"#6B7280","edgeLabelBackground":"#FFFFFF","titleColor":"#111827"},"flowchart":{"nodeSpacing":28,"rankSpacing":44,"wrappingWidth":170,"padding":10}}}%%
+flowchart TB
+  accTitle: Draskan system context
+  accDescr: The creator and three bots (Grok Bot, Grok and Grok Build) work with Draskan on the creator's Mac and iPhone. Bots write and edit drafts, and Grok Bot can also change settings. Only the creator presses Publish. Draskan then publishes through X API v2 with the creator's own OAuth 1.0a keys. An accounts service gets only a post id and a time; iCloud only carries an encrypted presence record.
+  subgraph T["Draskan: system context (C4 level 1)"]
+    direction TB
+    creator["<b>Creator</b><br/>[Person]<br/>reviews every draft and presses Publish"]:::person
+    subgraph BOTS["Trust boundary: bots, each in its own service"]
+      direction LR
+      gb["<b>Grok Bot</b><br/>[Bot]<br/>writes, edits, changes settings"]:::bot
+      gk["<b>Grok</b><br/>[Bot]<br/>writes and edits drafts"]:::bot
+      gbd["<b>Grok Build</b><br/>[Bot]<br/>writes and edits drafts"]:::bot
+    end
+    subgraph DEV["Trust boundary: creator's devices"]
+      direction LR
+      mac["<b>Draskan desktop</b><br/>[macOS app]<br/>the only publisher when paired"]:::app
+      ios["<b>Draskan iPhone</b><br/>[iOS app]<br/>publishes only when unpaired"]:::app
+      mac <-->|"posts, media, keys over an encrypted direct link"| ios
+    end
+    subgraph EXT["External systems"]
+      direction LR
+      x["<b>X API v2</b><br/>[External]<br/>media upload, create post"]:::ext
+      acc["<b>Accounts service</b><br/>[Macrodark]<br/>sign-in, entitlement, counter"]:::ext
+      icl["<b>iCloud</b><br/>[Apple]<br/>rendezvous only"]:::ext
+    end
+    BOTS -->|"draft files or local tool calls: drafts and edits"| DEV
+    creator ==>|"approves: presses Publish"| DEV
+    DEV -->|"HTTPS, OAuth 1.0a with the creator's keys"| x
+    DEV -->|"post id and publish time only"| acc
+    DEV -.->|"encrypted presence record"| icl
+  end
+  subgraph LEG["Legend"]
+    direction LR
+    l1["Person"]:::person
+    l2["Bot"]:::bot
+    l3["Draskan component"]:::app
+    l4["Data store"]:::store
+    l5["External system"]:::ext
+    l6["Person approves"]:::approve
+    l7["Not permitted"]:::deny
+    l1 ~~~ l2 ~~~ l3 ~~~ l4
+    l5 ~~~ l6 ~~~ l7
+  end
+  T ~~~ LEG
+  classDef person fill:#DBEAFE,stroke:#1E3A8A,stroke-width:2px,color:#111827
+  classDef bot fill:#EDE9FE,stroke:#5B21B6,stroke-width:2px,color:#111827
+  classDef app fill:#DCFCE7,stroke:#166534,stroke-width:2px,color:#111827
+  classDef store fill:#F3F4F6,stroke:#374151,stroke-width:1.5px,color:#111827
+  classDef ext fill:#FFFFFF,stroke:#4B5563,stroke-width:1.5px,stroke-dasharray:5 4,color:#111827
+  classDef approve fill:#FEF3C7,stroke:#92400E,stroke-width:2px,color:#111827
+  classDef deny fill:#FEE2E2,stroke:#991B1B,stroke-width:2px,stroke-dasharray:5 4,color:#111827
+  classDef frame fill:#FFFFFF,stroke:#9CA3AF,stroke-width:1px,color:#111827
+  class T frame
+  linkStyle 2 stroke:#B45309,stroke-width:3px
